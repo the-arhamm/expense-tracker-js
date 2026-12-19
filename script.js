@@ -1,0 +1,262 @@
+"use strict";
+
+const STORAGE_KEY = "expense-tracker-entries";
+
+const form = document.getElementById("entryForm");
+const titleInput = document.getElementById("titleInput");
+const amountInput = document.getElementById("amountInput");
+const dateInput = document.getElementById("dateInput");
+const typeInput = document.getElementById("typeInput");
+const categoryInput = document.getElementById("categoryInput");
+const formError = document.getElementById("formError");
+
+const balanceTotal = document.getElementById("balanceTotal");
+const incomeTotal = document.getElementById("incomeTotal");
+const expenseTotal = document.getElementById("expenseTotal");
+
+const entryList = document.getElementById("entryList");
+const emptyState = document.getElementById("emptyState");
+const categoryFilter = document.getElementById("categoryFilter");
+const monthFilter = document.getElementById("monthFilter");
+const clearFiltersButton = document.getElementById("clearFilters");
+
+const moneyFormat = new Intl.NumberFormat("en-PK", {
+  style: "currency",
+  currency: "PKR",
+  maximumFractionDigits: 0
+});
+
+let entries = loadEntries();
+
+function loadEntries() {
+  try {
+    const saved = localStorage.getItem(STORAGE_KEY);
+    const parsed = saved ? JSON.parse(saved) : [];
+    return Array.isArray(parsed) ? parsed : [];
+  } catch (error) {
+    return [];
+  }
+}
+
+function saveEntries() {
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(entries));
+}
+
+function formatMoney(amount) {
+  return moneyFormat.format(amount);
+}
+
+function formatDate(dateValue) {
+  const date = new Date(dateValue + "T00:00:00");
+  return date.toLocaleDateString("en-GB", {
+    day: "numeric",
+    month: "short",
+    year: "numeric"
+  });
+}
+
+function todayValue() {
+  const now = new Date();
+  const month = String(now.getMonth() + 1).padStart(2, "0");
+  const day = String(now.getDate()).padStart(2, "0");
+  return now.getFullYear() + "-" + month + "-" + day;
+}
+
+function showError(message) {
+  formError.textContent = message;
+  formError.hidden = false;
+}
+
+function hideError() {
+  formError.textContent = "";
+  formError.hidden = true;
+}
+
+function getVisibleEntries() {
+  const selectedCategory = categoryFilter.value;
+  const selectedMonth = monthFilter.value;
+
+  return entries
+    .filter(function (entry) {
+      const categoryMatches =
+        selectedCategory === "all" || entry.category === selectedCategory;
+      const monthMatches =
+        !selectedMonth || entry.date.slice(0, 7) === selectedMonth;
+      return categoryMatches && monthMatches;
+    })
+    .sort(function (a, b) {
+      if (a.date === b.date) {
+        return b.createdAt - a.createdAt;
+      }
+      return a.date < b.date ? 1 : -1;
+    });
+}
+
+function updateCategoryFilter() {
+  const currentValue = categoryFilter.value;
+  const categories = [];
+
+  entries.forEach(function (entry) {
+    if (!categories.includes(entry.category)) {
+      categories.push(entry.category);
+    }
+  });
+  categories.sort();
+
+  categoryFilter.innerHTML = "";
+  const allOption = document.createElement("option");
+  allOption.value = "all";
+  allOption.textContent = "All categories";
+  categoryFilter.appendChild(allOption);
+
+  categories.forEach(function (category) {
+    const option = document.createElement("option");
+    option.value = category;
+    option.textContent = category;
+    categoryFilter.appendChild(option);
+  });
+
+  categoryFilter.value = categories.includes(currentValue) ? currentValue : "all";
+}
+
+function renderTotals(visibleEntries) {
+  let income = 0;
+  let expense = 0;
+
+  visibleEntries.forEach(function (entry) {
+    if (entry.type === "income") {
+      income += entry.amount;
+    } else {
+      expense += entry.amount;
+    }
+  });
+
+  incomeTotal.textContent = formatMoney(income);
+  expenseTotal.textContent = formatMoney(expense);
+  balanceTotal.textContent = formatMoney(income - expense);
+}
+
+function renderEntries() {
+  updateCategoryFilter();
+  const visibleEntries = getVisibleEntries();
+  renderTotals(visibleEntries);
+
+  entryList.innerHTML = "";
+
+  if (visibleEntries.length === 0) {
+    emptyState.hidden = false;
+    emptyState.textContent =
+      entries.length === 0
+        ? "No entries yet. Add your first income or expense above."
+        : "No entries match these filters. Try another category or month.";
+    return;
+  }
+
+  emptyState.hidden = true;
+
+  visibleEntries.forEach(function (entry) {
+    const item = document.createElement("li");
+    item.className = "entry";
+
+    const main = document.createElement("div");
+    main.className = "entry-main";
+
+    const title = document.createElement("div");
+    title.className = "entry-title";
+    title.textContent = entry.title;
+
+    const meta = document.createElement("div");
+    meta.className = "entry-meta";
+    meta.textContent =
+      entry.category + " · " + formatDate(entry.date) + " · " +
+      (entry.type === "income" ? "Income" : "Expense");
+
+    main.appendChild(title);
+    main.appendChild(meta);
+
+    const amount = document.createElement("span");
+    amount.className = "entry-amount " + entry.type;
+    amount.textContent =
+      (entry.type === "income" ? "+" : "-") + formatMoney(entry.amount);
+
+    const deleteButton = document.createElement("button");
+    deleteButton.type = "button";
+    deleteButton.className = "delete-button";
+    deleteButton.textContent = "Delete";
+    deleteButton.setAttribute("aria-label", "Delete " + entry.title);
+    deleteButton.addEventListener("click", function () {
+      deleteEntry(entry.id);
+    });
+
+    item.appendChild(main);
+    item.appendChild(amount);
+    item.appendChild(deleteButton);
+    entryList.appendChild(item);
+  });
+}
+
+function deleteEntry(id) {
+  entries = entries.filter(function (entry) {
+    return entry.id !== id;
+  });
+  saveEntries();
+  renderEntries();
+}
+
+form.addEventListener("submit", function (event) {
+  event.preventDefault();
+  hideError();
+
+  const title = titleInput.value.trim();
+  const amount = Number(amountInput.value);
+  const date = dateInput.value;
+  const type = typeInput.value;
+  const category = categoryInput.value;
+
+  if (!title) {
+    showError("Please enter a title for this entry.");
+    titleInput.focus();
+    return;
+  }
+
+  if (!amountInput.value || Number.isNaN(amount) || amount <= 0) {
+    showError("Please enter an amount greater than zero.");
+    amountInput.focus();
+    return;
+  }
+
+  if (!date) {
+    showError("Please choose a date for this entry.");
+    dateInput.focus();
+    return;
+  }
+
+  entries.push({
+    id: Date.now().toString(36) + Math.random().toString(36).slice(2, 8),
+    title: title,
+    amount: amount,
+    date: date,
+    type: type,
+    category: category,
+    createdAt: Date.now()
+  });
+
+  saveEntries();
+  form.reset();
+  dateInput.value = todayValue();
+  typeInput.value = "expense";
+  renderEntries();
+  titleInput.focus();
+});
+
+categoryFilter.addEventListener("change", renderEntries);
+monthFilter.addEventListener("change", renderEntries);
+
+clearFiltersButton.addEventListener("click", function () {
+  categoryFilter.value = "all";
+  monthFilter.value = "";
+  renderEntries();
+});
+
+dateInput.value = todayValue();
+renderEntries();
