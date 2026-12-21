@@ -268,6 +268,66 @@ select:focus {
   background: #fbeeec;
 }
 
+.export-button {
+  padding: 9px 14px;
+  border: none;
+  border-radius: 8px;
+  background: #14532d;
+  color: #ffffff;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+.export-button:hover {
+  background: #1e6b3f;
+}
+
+.export-message {
+  background: #eef4ee;
+  border: 1px solid #b9d2bf;
+  color: #14532d;
+  border-radius: 8px;
+  padding: 10px 12px;
+  margin: 8px 0 0;
+  font-size: 14px;
+}
+
+.category-summary {
+  display: grid;
+  gap: 14px;
+}
+
+.category-row-head {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  font-size: 14px;
+  margin-bottom: 6px;
+}
+
+.category-name {
+  font-weight: bold;
+}
+
+.category-amount {
+  color: #5b6b62;
+  white-space: nowrap;
+}
+
+.category-track {
+  height: 12px;
+  background: #e6ece6;
+  border-radius: 999px;
+  overflow: hidden;
+}
+
+.category-bar {
+  height: 100%;
+  min-width: 4px;
+  background: #2e7d4f;
+  border-radius: 999px;
+}
+
 @media (max-width: 640px) {
   .page {
     padding: 22px 12px 36px;

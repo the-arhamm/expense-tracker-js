@@ -19,6 +19,10 @@ const emptyState = document.getElementById("emptyState");
 const categoryFilter = document.getElementById("categoryFilter");
 const monthFilter = document.getElementById("monthFilter");
 const clearFiltersButton = document.getElementById("clearFilters");
+const exportCsvButton = document.getElementById("exportCsv");
+const exportMessage = document.getElementById("exportMessage");
+const categorySummary = document.getElementById("categorySummary");
+const categoryEmpty = document.getElementById("categoryEmpty");
 
 const moneyFormat = new Intl.NumberFormat("en-PK", {
   style: "currency",
@@ -136,10 +140,120 @@ function renderTotals(visibleEntries) {
   balanceTotal.textContent = formatMoney(income - expense);
 }
 
+function renderCategorySummary(visibleEntries) {
+  const totals = {};
+
+  visibleEntries.forEach(function (entry) {
+    if (entry.type === "expense") {
+      totals[entry.category] = (totals[entry.category] || 0) + entry.amount;
+    }
+  });
+
+  const rows = Object.keys(totals)
+    .map(function (category) {
+      return { category: category, amount: totals[category] };
+    })
+    .sort(function (a, b) {
+      return b.amount - a.amount;
+    });
+
+  categorySummary.innerHTML = "";
+
+  if (rows.length === 0) {
+    categoryEmpty.hidden = false;
+    categoryEmpty.textContent =
+      entries.length === 0
+        ? "No expenses to summarise yet. Add an expense entry above."
+        : "No expenses match these filters.";
+    return;
+  }
+
+  categoryEmpty.hidden = true;
+  const highest = rows[0].amount;
+
+  rows.forEach(function (row) {
+    const wrap = document.createElement("div");
+    wrap.className = "category-row";
+
+    const head = document.createElement("div");
+    head.className = "category-row-head";
+
+    const name = document.createElement("span");
+    name.className = "category-name";
+    name.textContent = row.category;
+
+    const amount = document.createElement("span");
+    amount.className = "category-amount";
+    amount.textContent = formatMoney(row.amount);
+
+    head.appendChild(name);
+    head.appendChild(amount);
+
+    const track = document.createElement("div");
+    track.className = "category-track";
+
+    const bar = document.createElement("div");
+    bar.className = "category-bar";
+    bar.style.width = Math.round((row.amount / highest) * 100) + "%";
+
+    track.appendChild(bar);
+    wrap.appendChild(head);
+    wrap.appendChild(track);
+    categorySummary.appendChild(wrap);
+  });
+}
+
+function csvCell(value) {
+  const text = String(value);
+  if (/[",\n]/.test(text)) {
+    return '"' + text.replace(/"/g, '""') + '"';
+  }
+  return text;
+}
+
+function showExportMessage(message) {
+  exportMessage.textContent = message;
+  exportMessage.hidden = false;
+}
+
+function exportCsv() {
+  const visibleEntries = getVisibleEntries();
+
+  if (visibleEntries.length === 0) {
+    showExportMessage("Nothing to export. There are no entries in the current view.");
+    return;
+  }
+
+  const lines = ["date,title,category,type,amount"];
+  visibleEntries.forEach(function (entry) {
+    lines.push(
+      [entry.date, entry.title, entry.category, entry.type, entry.amount]
+        .map(csvCell)
+        .join(",")
+    );
+  });
+
+  const blob = new Blob([lines.join("\n")], { type: "text/csv;charset=utf-8" });
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = "expense-tracker-" + todayValue() + ".csv";
+  document.body.appendChild(link);
+  link.click();
+  link.remove();
+  URL.revokeObjectURL(url);
+
+  showExportMessage(
+    "Exported " + visibleEntries.length +
+    (visibleEntries.length === 1 ? " entry" : " entries") + " to CSV."
+  );
+}
+
 function renderEntries() {
   updateCategoryFilter();
   const visibleEntries = getVisibleEntries();
   renderTotals(visibleEntries);
+  renderCategorySummary(visibleEntries);
 
   entryList.innerHTML = "";
 
@@ -251,6 +365,8 @@ form.addEventListener("submit", function (event) {
 
 categoryFilter.addEventListener("change", renderEntries);
 monthFilter.addEventListener("change", renderEntries);
+
+exportCsvButton.addEventListener("click", exportCsv);
 
 clearFiltersButton.addEventListener("click", function () {
   categoryFilter.value = "all";

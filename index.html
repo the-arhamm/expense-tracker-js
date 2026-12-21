@@ -90,11 +90,19 @@
             <input id="monthFilter" type="month">
           </label>
           <button id="clearFilters" type="button" class="ghost-button">Clear</button>
+          <button id="exportCsv" type="button" class="export-button">Export CSV</button>
         </div>
       </div>
 
+      <p id="exportMessage" class="export-message" role="status" hidden></p>
       <p id="emptyState" class="empty">No entries yet. Add your first income or expense above.</p>
       <ul id="entryList" class="entry-list"></ul>
+    </section>
+
+    <section class="panel">
+      <h2>Spending by category</h2>
+      <p id="categoryEmpty" class="empty">No expenses to summarise yet. Add an expense entry above.</p>
+      <div id="categorySummary" class="category-summary"></div>
     </section>
   </main>
 
