@@ -1,6 +1,7 @@
 "use strict";
 
 const STORAGE_KEY = "expense-tracker-entries";
+const BUDGET_KEY = "expense-tracker-monthly-budget";
 
 const form = document.getElementById("entryForm");
 const titleInput = document.getElementById("titleInput");
@@ -24,6 +25,19 @@ const exportMessage = document.getElementById("exportMessage");
 const categorySummary = document.getElementById("categorySummary");
 const categoryEmpty = document.getElementById("categoryEmpty");
 
+const budgetForm = document.getElementById("budgetForm");
+const budgetInput = document.getElementById("budgetInput");
+const budgetError = document.getElementById("budgetError");
+const clearBudgetButton = document.getElementById("clearBudget");
+const budgetEmpty = document.getElementById("budgetEmpty");
+const budgetDetails = document.getElementById("budgetDetails");
+const budgetAmount = document.getElementById("budgetAmount");
+const budgetSpent = document.getElementById("budgetSpent");
+const budgetRemaining = document.getElementById("budgetRemaining");
+const budgetProgress = document.getElementById("budgetProgress");
+const budgetBar = document.getElementById("budgetBar");
+const budgetMessage = document.getElementById("budgetMessage");
+
 const moneyFormat = new Intl.NumberFormat("en-PK", {
   style: "currency",
   currency: "PKR",
@@ -31,6 +45,7 @@ const moneyFormat = new Intl.NumberFormat("en-PK", {
 });
 
 let entries = loadEntries();
+let monthlyBudget = loadBudget();
 
 function loadEntries() {
   try {
@@ -44,6 +59,64 @@ function loadEntries() {
 
 function saveEntries() {
   localStorage.setItem(STORAGE_KEY, JSON.stringify(entries));
+}
+
+function loadBudget() {
+  try {
+    const saved = Number(localStorage.getItem(BUDGET_KEY));
+    return Number.isFinite(saved) && saved > 0 ? saved : null;
+  } catch (error) {
+    return null;
+  }
+}
+
+function spentThisMonth() {
+  const currentMonth = todayValue().slice(0, 7);
+  return entries.reduce(function (total, entry) {
+    if (entry.type === "expense" && entry.date.slice(0, 7) === currentMonth) {
+      return total + entry.amount;
+    }
+    return total;
+  }, 0);
+}
+
+function renderBudget() {
+  const hasBudget = monthlyBudget !== null;
+  budgetEmpty.hidden = hasBudget;
+  budgetDetails.hidden = !hasBudget;
+  clearBudgetButton.hidden = !hasBudget;
+  if (document.activeElement !== budgetInput) {
+    budgetInput.value = hasBudget ? monthlyBudget : "";
+  }
+
+  if (!hasBudget) {
+    return;
+  }
+
+  const spent = spentThisMonth();
+  const remaining = monthlyBudget - spent;
+  const percent = (spent / monthlyBudget) * 100;
+
+  budgetAmount.textContent = formatMoney(monthlyBudget);
+  budgetSpent.textContent = formatMoney(spent);
+  budgetRemaining.textContent = formatMoney(remaining);
+  budgetRemaining.classList.toggle("over", remaining < 0);
+
+  budgetBar.style.width = Math.min(percent, 100) + "%";
+  budgetBar.classList.toggle("warning", percent > 80 && percent <= 100);
+  budgetBar.classList.toggle("danger", percent > 100);
+  budgetProgress.setAttribute("aria-valuenow", String(Math.round(Math.min(percent, 100))));
+
+  if (percent > 100) {
+    budgetMessage.textContent =
+      "Over budget by " + formatMoney(spent - monthlyBudget) +
+      " (" + Math.round(percent) + "% used).";
+  } else if (percent > 80) {
+    budgetMessage.textContent =
+      Math.round(percent) + "% of the budget used. Careful, the limit is close.";
+  } else {
+    budgetMessage.textContent = Math.round(percent) + "% of the budget used.";
+  }
 }
 
 function formatMoney(amount) {
@@ -254,6 +327,7 @@ function renderEntries() {
   const visibleEntries = getVisibleEntries();
   renderTotals(visibleEntries);
   renderCategorySummary(visibleEntries);
+  renderBudget();
 
   entryList.innerHTML = "";
 
@@ -357,7 +431,33 @@ form.addEventListener("submit", function (event) {
 
   saveEntries();
   form.reset();
-  dateInput.value = todayValue();
+  budgetForm.addEventListener("submit", function (event) {
+  event.preventDefault();
+  const amount = Number(budgetInput.value);
+
+  if (!budgetInput.value || Number.isNaN(amount) || amount <= 0) {
+    budgetError.textContent = "Please enter a budget greater than zero.";
+    budgetError.hidden = false;
+    budgetInput.focus();
+    return;
+  }
+
+  budgetError.textContent = "";
+  budgetError.hidden = true;
+  monthlyBudget = amount;
+  localStorage.setItem(BUDGET_KEY, String(amount));
+  renderBudget();
+});
+
+clearBudgetButton.addEventListener("click", function () {
+  monthlyBudget = null;
+  localStorage.removeItem(BUDGET_KEY);
+  budgetError.textContent = "";
+  budgetError.hidden = true;
+  renderBudget();
+});
+
+dateInput.value = todayValue();
   typeInput.value = "expense";
   renderEntries();
   titleInput.focus();

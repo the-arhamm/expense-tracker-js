@@ -28,6 +28,33 @@
       </article>
     </section>
 
+    <section class="panel" aria-label="Monthly budget">
+      <h2>Monthly budget</h2>
+      <form id="budgetForm" novalidate>
+        <div class="budget-form-row">
+          <div class="field budget-field">
+            <label for="budgetInput">Budget for this month (PKR)</label>
+            <input id="budgetInput" type="number" min="0" step="any" placeholder="e.g. 40000">
+          </div>
+          <button type="submit" class="budget-button">Set budget</button>
+          <button id="clearBudget" type="button" class="ghost-button" hidden>Clear budget</button>
+        </div>
+        <p id="budgetError" class="error" role="alert" hidden></p>
+      </form>
+      <p id="budgetEmpty" class="empty budget-empty">No budget set yet. Set one above to track this month.</p>
+      <div id="budgetDetails" hidden>
+        <div class="budget-figures">
+          <div><span>Budget</span><strong id="budgetAmount">PKR 0</strong></div>
+          <div><span>Spent this month</span><strong id="budgetSpent">PKR 0</strong></div>
+          <div><span>Remaining</span><strong id="budgetRemaining">PKR 0</strong></div>
+        </div>
+        <div class="budget-track" role="progressbar" aria-label="Budget used" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="budgetProgress">
+          <div id="budgetBar" class="budget-bar"></div>
+        </div>
+        <p id="budgetMessage" class="budget-message" role="status"></p>
+      </div>
+    </section>
+
     <section class="panel">
       <h2>Add entry</h2>
       <form id="entryForm" novalidate>

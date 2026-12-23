@@ -25,6 +25,7 @@ Track your income and spending in one place. Amounts are shown in PKR.
 - Filter entries by month.
 - See spending by category with simple bars.
 - Export the entries you are viewing as a CSV file.
+- Set a monthly budget and see how much is spent, how much is left, and a progress bar that warns near the limit. The budget stays saved in the browser and can be cleared any time.
 - Entries stay saved in the browser. They are still there when you come back.
 
 ## How to run
