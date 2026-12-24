@@ -17,6 +17,7 @@ const expenseTotal = document.getElementById("expenseTotal");
 
 const entryList = document.getElementById("entryList");
 const emptyState = document.getElementById("emptyState");
+const searchInput = document.getElementById("searchInput");
 const categoryFilter = document.getElementById("categoryFilter");
 const monthFilter = document.getElementById("monthFilter");
 const clearFiltersButton = document.getElementById("clearFilters");
@@ -150,16 +151,19 @@ function hideError() {
 }
 
 function getVisibleEntries() {
+  const searchText = searchInput.value.trim().toLowerCase();
   const selectedCategory = categoryFilter.value;
   const selectedMonth = monthFilter.value;
 
   return entries
     .filter(function (entry) {
+      const searchMatches =
+        !searchText || entry.title.toLowerCase().includes(searchText);
       const categoryMatches =
         selectedCategory === "all" || entry.category === selectedCategory;
       const monthMatches =
         !selectedMonth || entry.date.slice(0, 7) === selectedMonth;
-      return categoryMatches && monthMatches;
+      return searchMatches && categoryMatches && monthMatches;
     })
     .sort(function (a, b) {
       if (a.date === b.date) {
@@ -336,7 +340,7 @@ function renderEntries() {
     emptyState.textContent =
       entries.length === 0
         ? "No entries yet. Add your first income or expense above."
-        : "No entries match these filters. Try another category or month.";
+        : "No entries match these filters. Try another search, category or month.";
     return;
   }
 
@@ -431,7 +435,13 @@ form.addEventListener("submit", function (event) {
 
   saveEntries();
   form.reset();
-  budgetForm.addEventListener("submit", function (event) {
+  dateInput.value = todayValue();
+  typeInput.value = "expense";
+  renderEntries();
+  titleInput.focus();
+});
+
+budgetForm.addEventListener("submit", function (event) {
   event.preventDefault();
   const amount = Number(budgetInput.value);
 
@@ -457,18 +467,14 @@ clearBudgetButton.addEventListener("click", function () {
   renderBudget();
 });
 
-dateInput.value = todayValue();
-  typeInput.value = "expense";
-  renderEntries();
-  titleInput.focus();
-});
-
+searchInput.addEventListener("input", renderEntries);
 categoryFilter.addEventListener("change", renderEntries);
 monthFilter.addEventListener("change", renderEntries);
 
 exportCsvButton.addEventListener("click", exportCsv);
 
 clearFiltersButton.addEventListener("click", function () {
+  searchInput.value = "";
   categoryFilter.value = "all";
   monthFilter.value = "";
   renderEntries();

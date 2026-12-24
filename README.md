@@ -23,6 +23,7 @@ Track your income and spending in one place. Amounts are shown in PKR.
 - See total income, total expenses and balance.
 - Filter entries by category.
 - Filter entries by month.
+- Search entries by title. Totals, category bars and CSV export follow the search.
 - See spending by category with simple bars.
 - Export the entries you are viewing as a CSV file.
 - Set a monthly budget and see how much is spent, how much is left, and a progress bar that warns near the limit. The budget stays saved in the browser and can be cleared any time.
