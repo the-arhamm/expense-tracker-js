@@ -20,6 +20,7 @@ const emptyState = document.getElementById("emptyState");
 const searchInput = document.getElementById("searchInput");
 const categoryFilter = document.getElementById("categoryFilter");
 const monthFilter = document.getElementById("monthFilter");
+const sortSelect = document.getElementById("sortSelect");
 const clearFiltersButton = document.getElementById("clearFilters");
 const exportCsvButton = document.getElementById("exportCsv");
 const exportMessage = document.getElementById("exportMessage");
@@ -166,8 +167,20 @@ function getVisibleEntries() {
       return searchMatches && categoryMatches && monthMatches;
     })
     .sort(function (a, b) {
+      const sortMode = sortSelect ? sortSelect.value : "newest";
+      if (sortMode === "highest") {
+        return b.amount - a.amount;
+      }
+      if (sortMode === "lowest") {
+        return a.amount - b.amount;
+      }
       if (a.date === b.date) {
-        return b.createdAt - a.createdAt;
+        return sortMode === "oldest"
+          ? a.createdAt - b.createdAt
+          : b.createdAt - a.createdAt;
+      }
+      if (sortMode === "oldest") {
+        return a.date < b.date ? -1 : 1;
       }
       return a.date < b.date ? 1 : -1;
     });
@@ -470,6 +483,7 @@ clearBudgetButton.addEventListener("click", function () {
 searchInput.addEventListener("input", renderEntries);
 categoryFilter.addEventListener("change", renderEntries);
 monthFilter.addEventListener("change", renderEntries);
+sortSelect.addEventListener("change", renderEntries);
 
 exportCsvButton.addEventListener("click", exportCsv);
 
@@ -477,6 +491,7 @@ clearFiltersButton.addEventListener("click", function () {
   searchInput.value = "";
   categoryFilter.value = "all";
   monthFilter.value = "";
+  sortSelect.value = "newest";
   renderEntries();
 });
 
