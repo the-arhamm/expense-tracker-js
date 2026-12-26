@@ -10,6 +10,9 @@ const dateInput = document.getElementById("dateInput");
 const typeInput = document.getElementById("typeInput");
 const categoryInput = document.getElementById("categoryInput");
 const formError = document.getElementById("formError");
+const formHeading = document.getElementById("formHeading");
+const submitButton = document.getElementById("submitButton");
+const cancelEditButton = document.getElementById("cancelEdit");
 
 const balanceTotal = document.getElementById("balanceTotal");
 const incomeTotal = document.getElementById("incomeTotal");
@@ -48,6 +51,7 @@ const moneyFormat = new Intl.NumberFormat("en-PK", {
 
 let entries = loadEntries();
 let monthlyBudget = loadBudget();
+let editingId = null;
 
 function loadEntries() {
   try {
@@ -384,6 +388,15 @@ function renderEntries() {
     amount.textContent =
       (entry.type === "income" ? "+" : "-") + formatMoney(entry.amount);
 
+    const editButton = document.createElement("button");
+    editButton.type = "button";
+    editButton.className = "edit-button";
+    editButton.textContent = "Edit";
+    editButton.setAttribute("aria-label", "Edit " + entry.title);
+    editButton.addEventListener("click", function () {
+      startEdit(entry.id);
+    });
+
     const deleteButton = document.createElement("button");
     deleteButton.type = "button";
     deleteButton.className = "delete-button";
@@ -395,18 +408,53 @@ function renderEntries() {
 
     item.appendChild(main);
     item.appendChild(amount);
+    item.appendChild(editButton);
     item.appendChild(deleteButton);
     entryList.appendChild(item);
   });
+}
+
+function resetForm() {
+  editingId = null;
+  form.reset();
+  dateInput.value = todayValue();
+  typeInput.value = "expense";
+  formHeading.textContent = "Add entry";
+  submitButton.textContent = "Add entry";
+  cancelEditButton.hidden = true;
+  hideError();
+}
+
+function startEdit(id) {
+  const entry = entries.find(function (item) { return item.id === id; });
+  if (!entry) return;
+  editingId = id;
+  titleInput.value = entry.title;
+  amountInput.value = entry.amount;
+  dateInput.value = entry.date;
+  typeInput.value = entry.type;
+  categoryInput.value = entry.category;
+  formHeading.textContent = "Edit entry";
+  submitButton.textContent = "Save changes";
+  cancelEditButton.hidden = false;
+  hideError();
+  form.scrollIntoView({ behavior: "smooth", block: "start" });
+  titleInput.focus();
 }
 
 function deleteEntry(id) {
   entries = entries.filter(function (entry) {
     return entry.id !== id;
   });
+  if (editingId === id) resetForm();
   saveEntries();
   renderEntries();
 }
+
+cancelEditButton.addEventListener("click", function () {
+  resetForm();
+  titleInput.focus();
+});
 
 form.addEventListener("submit", function (event) {
   event.preventDefault();
@@ -436,20 +484,29 @@ form.addEventListener("submit", function (event) {
     return;
   }
 
-  entries.push({
-    id: Date.now().toString(36) + Math.random().toString(36).slice(2, 8),
-    title: title,
-    amount: amount,
-    date: date,
-    type: type,
-    category: category,
-    createdAt: Date.now()
-  });
+  if (editingId) {
+    const entry = entries.find(function (item) { return item.id === editingId; });
+    if (entry) {
+      entry.title = title;
+      entry.amount = amount;
+      entry.date = date;
+      entry.type = type;
+      entry.category = category;
+    }
+  } else {
+    entries.push({
+      id: Date.now().toString(36) + Math.random().toString(36).slice(2, 8),
+      title: title,
+      amount: amount,
+      date: date,
+      type: type,
+      category: category,
+      createdAt: Date.now()
+    });
+  }
 
   saveEntries();
-  form.reset();
-  dateInput.value = todayValue();
-  typeInput.value = "expense";
+  resetForm();
   renderEntries();
   titleInput.focus();
 });

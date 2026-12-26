@@ -462,3 +462,25 @@ select:focus {
     gap: 10px;
   }
 }
+
+.form-actions {
+  display: flex;
+  gap: 10px;
+  align-items: stretch;
+}
+.form-actions .add-button {
+  flex: 1;
+}
+.edit-button {
+  border: 1px solid #b7cdbd;
+  background: #ffffff;
+  color: #14532d;
+  border-radius: 8px;
+  padding: 7px 11px;
+  cursor: pointer;
+  font-size: 13px;
+  font-weight: bold;
+}
+.edit-button:hover {
+  background: #eef4ee;
+}
