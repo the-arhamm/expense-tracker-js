@@ -27,6 +27,7 @@ const sortSelect = document.getElementById("sortSelect");
 const clearFiltersButton = document.getElementById("clearFilters");
 const exportCsvButton = document.getElementById("exportCsv");
 const exportMessage = document.getElementById("exportMessage");
+const duplicateMessage = document.getElementById("duplicateMessage");
 const categorySummary = document.getElementById("categorySummary");
 const categoryEmpty = document.getElementById("categoryEmpty");
 
@@ -344,6 +345,8 @@ function exportCsv() {
 }
 
 function renderEntries() {
+  duplicateMessage.textContent = "";
+  duplicateMessage.hidden = true;
   updateCategoryFilter();
   const visibleEntries = getVisibleEntries();
   renderTotals(visibleEntries);
@@ -397,6 +400,15 @@ function renderEntries() {
       startEdit(entry.id);
     });
 
+    const duplicateButton = document.createElement("button");
+    duplicateButton.type = "button";
+    duplicateButton.className = "duplicate-button";
+    duplicateButton.textContent = "Duplicate";
+    duplicateButton.setAttribute("aria-label", "Duplicate " + entry.title);
+    duplicateButton.addEventListener("click", function () {
+      duplicateEntry(entry.id);
+    });
+
     const deleteButton = document.createElement("button");
     deleteButton.type = "button";
     deleteButton.className = "delete-button";
@@ -409,6 +421,7 @@ function renderEntries() {
     item.appendChild(main);
     item.appendChild(amount);
     item.appendChild(editButton);
+    item.appendChild(duplicateButton);
     item.appendChild(deleteButton);
     entryList.appendChild(item);
   });
@@ -449,6 +462,29 @@ function deleteEntry(id) {
   if (editingId === id) resetForm();
   saveEntries();
   renderEntries();
+}
+
+// The copy gets today's date, so a regular amount like rent or salary
+// can be added again in one click. Edit the copy if anything changed.
+function duplicateEntry(id) {
+  const entry = entries.find(function (item) { return item.id === id; });
+  if (!entry) return;
+
+  entries.push({
+    id: Date.now().toString(36) + Math.random().toString(36).slice(2, 8),
+    title: entry.title,
+    amount: entry.amount,
+    date: todayValue(),
+    type: entry.type,
+    category: entry.category,
+    createdAt: Date.now()
+  });
+
+  saveEntries();
+  renderEntries();
+  duplicateMessage.textContent =
+    "Duplicated \"" + entry.title + "\" with today's date.";
+  duplicateMessage.hidden = false;
 }
 
 cancelEditButton.addEventListener("click", function () {

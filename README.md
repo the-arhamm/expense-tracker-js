@@ -20,6 +20,7 @@ Track your income and spending in one place. Amounts are shown in PKR.
 - Add an income or expense entry.
 - Each entry has a title, amount, category and date.
 - Edit an entry to fix a mistake. The form fills with its values, saving updates it, and cancel leaves it unchanged.
+- Duplicate an entry to add it again with today's date. Handy for rent, salary and other regular amounts. Edit the copy if the amount changed.
 - Delete an entry you added by mistake.
 - See total income, total expenses and balance.
 - Filter entries by category.

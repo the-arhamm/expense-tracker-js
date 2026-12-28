@@ -286,7 +286,8 @@ select:focus {
   background: #1e6b3f;
 }
 
-.export-message {
+.export-message,
+.duplicate-message {
   background: #eef4ee;
   border: 1px solid #b9d2bf;
   color: #14532d;
@@ -461,6 +462,14 @@ select:focus {
     grid-template-columns: 1fr;
     gap: 10px;
   }
+
+  .entry {
+    flex-wrap: wrap;
+  }
+
+  .entry-main {
+    flex: 1 1 140px;
+  }
 }
 
 .form-actions {
@@ -471,7 +480,8 @@ select:focus {
 .form-actions .add-button {
   flex: 1;
 }
-.edit-button {
+.edit-button,
+.duplicate-button {
   border: 1px solid #b7cdbd;
   background: #ffffff;
   color: #14532d;
@@ -481,6 +491,7 @@ select:focus {
   font-size: 13px;
   font-weight: bold;
 }
-.edit-button:hover {
+.edit-button:hover,
+.duplicate-button:hover {
   background: #eef4ee;
 }
