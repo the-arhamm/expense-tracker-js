@@ -495,3 +495,56 @@ select:focus {
 .duplicate-button:hover {
   background: #eef4ee;
 }
+
+.comparison-head,
+.comparison-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr 1.4fr;
+  gap: 12px;
+  align-items: center;
+  padding: 10px 4px;
+}
+.comparison-head {
+  font-size: 13px;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: #5b6b62;
+  border-bottom: 1px solid #dde5dd;
+}
+.comparison-row {
+  border-bottom: 1px solid #e6ece6;
+}
+.comparison-row:last-child {
+  border-bottom: none;
+}
+.comparison-label {
+  font-weight: bold;
+}
+.comparison-last {
+  color: #5b6b62;
+}
+.comparison-change {
+  font-weight: bold;
+  font-size: 14px;
+}
+.comparison-change.good {
+  color: #1e6b3f;
+}
+.comparison-change.bad {
+  color: #9c4230;
+}
+.comparison-change.flat {
+  color: #5b6b62;
+}
+@media (max-width: 640px) {
+  .comparison-head,
+  .comparison-row {
+    grid-template-columns: 0.8fr 1fr 1fr;
+  }
+  .comparison-head span:last-child {
+    display: none;
+  }
+  .comparison-change {
+    grid-column: 2 / 4;
+  }
+}

@@ -44,6 +44,11 @@ const budgetProgress = document.getElementById("budgetProgress");
 const budgetBar = document.getElementById("budgetBar");
 const budgetMessage = document.getElementById("budgetMessage");
 
+const compareThisLabel = document.getElementById("compareThisLabel");
+const compareLastLabel = document.getElementById("compareLastLabel");
+const comparisonRows = document.getElementById("comparisonRows");
+const comparisonEmpty = document.getElementById("comparisonEmpty");
+
 const moneyFormat = new Intl.NumberFormat("en-PK", {
   style: "currency",
   currency: "PKR",
@@ -124,6 +129,99 @@ function renderBudget() {
   } else {
     budgetMessage.textContent = Math.round(percent) + "% of the budget used.";
   }
+}
+
+function monthKey(offset) {
+  const date = new Date();
+  date.setDate(1);
+  date.setMonth(date.getMonth() + offset);
+  return date.getFullYear() + "-" + String(date.getMonth() + 1).padStart(2, "0");
+}
+
+function monthLabel(key) {
+  return new Date(key + "-01T00:00:00").toLocaleDateString("en-GB", {
+    month: "short",
+    year: "numeric"
+  });
+}
+
+function monthTotals(key) {
+  const totals = { income: 0, expense: 0, saving: 0 };
+  entries.forEach(function (entry) {
+    if (entry.date.slice(0, 7) === key) {
+      totals[entry.type] += entry.amount;
+    }
+  });
+  totals.saving = totals.income - totals.expense;
+  return totals;
+}
+
+function changeText(current, previous) {
+  const diff = current - previous;
+  if (diff === 0) {
+    return { text: "No change", direction: "flat" };
+  }
+  const arrow = diff > 0 ? "▲" : "▼";
+  const sign = diff > 0 ? "+" : "-";
+  let percent = "";
+  if (previous !== 0) {
+    percent = " (" + sign + Math.abs(Math.round((diff / Math.abs(previous)) * 100)) + "%)";
+  }
+  return {
+    text: arrow + " " + sign + formatMoney(Math.abs(diff)) + percent,
+    direction: diff > 0 ? "up" : "down"
+  };
+}
+
+function renderComparison() {
+  const thisKey = monthKey(0);
+  const lastKey = monthKey(-1);
+  const current = monthTotals(thisKey);
+  const previous = monthTotals(lastKey);
+
+  compareThisLabel.textContent = monthLabel(thisKey);
+  compareLastLabel.textContent = monthLabel(lastKey);
+  comparisonRows.innerHTML = "";
+
+  const hasData =
+    current.income || current.expense || previous.income || previous.expense;
+  comparisonEmpty.hidden = Boolean(hasData);
+
+  [
+    { label: "Income", key: "income", upIsGood: true },
+    { label: "Expense", key: "expense", upIsGood: false },
+    { label: "Saving", key: "saving", upIsGood: true }
+  ].forEach(function (row) {
+    const change = changeText(current[row.key], previous[row.key]);
+    const wrap = document.createElement("div");
+    wrap.className = "comparison-row";
+
+    const label = document.createElement("span");
+    label.className = "comparison-label";
+    label.textContent = row.label;
+
+    const thisValue = document.createElement("strong");
+    thisValue.textContent = formatMoney(current[row.key]);
+
+    const lastValue = document.createElement("span");
+    lastValue.className = "comparison-last";
+    lastValue.textContent = formatMoney(previous[row.key]);
+
+    const changeEl = document.createElement("span");
+    const good =
+      change.direction !== "flat" &&
+      (change.direction === "up") === row.upIsGood;
+    changeEl.className =
+      "comparison-change " +
+      (change.direction === "flat" ? "flat" : good ? "good" : "bad");
+    changeEl.textContent = change.text;
+
+    wrap.appendChild(label);
+    wrap.appendChild(thisValue);
+    wrap.appendChild(lastValue);
+    wrap.appendChild(changeEl);
+    comparisonRows.appendChild(wrap);
+  });
 }
 
 function formatMoney(amount) {
@@ -352,6 +450,7 @@ function renderEntries() {
   renderTotals(visibleEntries);
   renderCategorySummary(visibleEntries);
   renderBudget();
+  renderComparison();
 
   entryList.innerHTML = "";
 
