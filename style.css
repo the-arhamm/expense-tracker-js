@@ -548,3 +548,18 @@ select:focus {
     grid-column: 2 / 4;
   }
 }
+
+.top-category-empty {
+  padding: 18px 12px 6px;
+}
+.top-category-line {
+  background: #eef4ee;
+  border: 1px solid #b9d2bf;
+  border-left: 5px solid #2e7d4f;
+  color: #14532d;
+  border-radius: 8px;
+  padding: 12px 14px;
+  margin: 0;
+  font-size: 15px;
+  font-weight: bold;
+}

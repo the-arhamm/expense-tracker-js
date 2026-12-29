@@ -49,6 +49,9 @@ const compareLastLabel = document.getElementById("compareLastLabel");
 const comparisonRows = document.getElementById("comparisonRows");
 const comparisonEmpty = document.getElementById("comparisonEmpty");
 
+const topCategoryEmpty = document.getElementById("topCategoryEmpty");
+const topCategoryText = document.getElementById("topCategoryText");
+
 const moneyFormat = new Intl.NumberFormat("en-PK", {
   style: "currency",
   currency: "PKR",
@@ -222,6 +225,46 @@ function renderComparison() {
     wrap.appendChild(changeEl);
     comparisonRows.appendChild(wrap);
   });
+}
+
+function renderTopCategory() {
+  const currentMonth = monthKey(0);
+  const totals = {};
+  let totalSpent = 0;
+
+  entries.forEach(function (entry) {
+    if (entry.type === "expense" && entry.date.slice(0, 7) === currentMonth) {
+      totals[entry.category] = (totals[entry.category] || 0) + entry.amount;
+      totalSpent += entry.amount;
+    }
+  });
+
+  const rows = Object.keys(totals)
+    .map(function (category) {
+      return { category: category, amount: totals[category] };
+    })
+    .sort(function (a, b) {
+      if (b.amount !== a.amount) {
+        return b.amount - a.amount;
+      }
+      return a.category < b.category ? -1 : 1;
+    });
+
+  if (rows.length === 0 || totalSpent === 0) {
+    topCategoryEmpty.hidden = false;
+    topCategoryText.hidden = true;
+    topCategoryText.textContent = "";
+    return;
+  }
+
+  const top = rows[0];
+  const share = Math.round((top.amount / totalSpent) * 100);
+  topCategoryEmpty.hidden = true;
+  topCategoryText.hidden = false;
+  topCategoryText.textContent =
+    top.category + " is your top category in " + monthLabel(currentMonth) +
+    " at " + formatMoney(top.amount) +
+    " (" + share + "% of this month's spending).";
 }
 
 function formatMoney(amount) {
@@ -451,6 +494,7 @@ function renderEntries() {
   renderCategorySummary(visibleEntries);
   renderBudget();
   renderComparison();
+  renderTopCategory();
 
   entryList.innerHTML = "";
 
