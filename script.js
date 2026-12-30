@@ -52,6 +52,9 @@ const comparisonEmpty = document.getElementById("comparisonEmpty");
 const topCategoryEmpty = document.getElementById("topCategoryEmpty");
 const topCategoryText = document.getElementById("topCategoryText");
 
+const dailyAverageEmpty = document.getElementById("dailyAverageEmpty");
+const dailyAverageText = document.getElementById("dailyAverageText");
+
 const moneyFormat = new Intl.NumberFormat("en-PK", {
   style: "currency",
   currency: "PKR",
@@ -265,6 +268,28 @@ function renderTopCategory() {
     top.category + " is your top category in " + monthLabel(currentMonth) +
     " at " + formatMoney(top.amount) +
     " (" + share + "% of this month's spending).";
+}
+
+// This month's expense total divided by the days elapsed so far,
+// so the average updates as entries are added, edited or deleted.
+function renderDailyAverage() {
+  const spent = spentThisMonth();
+  const daysElapsed = new Date().getDate();
+
+  if (spent === 0) {
+    dailyAverageEmpty.hidden = false;
+    dailyAverageText.hidden = true;
+    dailyAverageText.textContent = "";
+    return;
+  }
+
+  dailyAverageEmpty.hidden = true;
+  dailyAverageText.hidden = false;
+  dailyAverageText.textContent =
+    "Average daily spending in " + monthLabel(monthKey(0)) +
+    " is about " + formatMoney(spent / daysElapsed) + " a day (" +
+    formatMoney(spent) + " over " + daysElapsed +
+    (daysElapsed === 1 ? " day" : " days") + " so far).";
 }
 
 function formatMoney(amount) {
@@ -495,6 +520,7 @@ function renderEntries() {
   renderBudget();
   renderComparison();
   renderTopCategory();
+  renderDailyAverage();
 
   entryList.innerHTML = "";
 

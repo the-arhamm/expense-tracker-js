@@ -549,10 +549,12 @@ select:focus {
   }
 }
 
-.top-category-empty {
+.top-category-empty,
+.daily-average-empty {
   padding: 18px 12px 6px;
 }
-.top-category-line {
+.top-category-line,
+.daily-average-line {
   background: #eef4ee;
   border: 1px solid #b9d2bf;
   border-left: 5px solid #2e7d4f;
