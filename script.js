@@ -55,6 +55,9 @@ const topCategoryText = document.getElementById("topCategoryText");
 const dailyAverageEmpty = document.getElementById("dailyAverageEmpty");
 const dailyAverageText = document.getElementById("dailyAverageText");
 
+const savingsRateEmpty = document.getElementById("savingsRateEmpty");
+const savingsRateText = document.getElementById("savingsRateText");
+
 const moneyFormat = new Intl.NumberFormat("en-PK", {
   style: "currency",
   currency: "PKR",
@@ -292,6 +295,27 @@ function renderDailyAverage() {
     (daysElapsed === 1 ? " day" : " days") + " so far).";
 }
 
+// Share of this month's income kept after expenses. It can go
+// negative when spending passes income, and that is shown plainly.
+function renderSavingsRate() {
+  const totals = monthTotals(monthKey(0));
+
+  if (totals.income === 0) {
+    savingsRateEmpty.hidden = false;
+    savingsRateText.hidden = true;
+    savingsRateText.textContent = "";
+    return;
+  }
+
+  const rate = Math.round((totals.saving / totals.income) * 100);
+  savingsRateEmpty.hidden = true;
+  savingsRateText.hidden = false;
+  savingsRateText.textContent =
+    "You kept " + rate + "% of your income in " + monthLabel(monthKey(0)) +
+    " (" + formatMoney(totals.saving) + " saved from " +
+    formatMoney(totals.income) + " income).";
+}
+
 function formatMoney(amount) {
   return moneyFormat.format(amount);
 }
@@ -521,6 +545,7 @@ function renderEntries() {
   renderComparison();
   renderTopCategory();
   renderDailyAverage();
+  renderSavingsRate();
 
   entryList.innerHTML = "";
 

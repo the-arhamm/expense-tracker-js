@@ -32,6 +32,7 @@ Track your income and spending in one place. Amounts are shown in PKR.
 - Compare this month with last month. Income, expense and saving side by side, with the change shown up or down.
 - See your top spending category this month, with its amount and share of the month's spending.
 - See your average daily spending this month, worked out from the month's expense total and the days elapsed so far.
+- See your savings rate this month, the share of income kept after expenses.
 - Entries stay saved in the browser. They are still there when you come back.
 
 ## How to run

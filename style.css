@@ -550,11 +550,13 @@ select:focus {
 }
 
 .top-category-empty,
-.daily-average-empty {
+.daily-average-empty,
+.savings-rate-empty {
   padding: 18px 12px 6px;
 }
 .top-category-line,
-.daily-average-line {
+.daily-average-line,
+.savings-rate-line {
   background: #eef4ee;
   border: 1px solid #b9d2bf;
   border-left: 5px solid #2e7d4f;
