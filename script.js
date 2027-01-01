@@ -58,6 +58,9 @@ const dailyAverageText = document.getElementById("dailyAverageText");
 const savingsRateEmpty = document.getElementById("savingsRateEmpty");
 const savingsRateText = document.getElementById("savingsRateText");
 
+const biggestExpenseEmpty = document.getElementById("biggestExpenseEmpty");
+const biggestExpenseText = document.getElementById("biggestExpenseText");
+
 const moneyFormat = new Intl.NumberFormat("en-PK", {
   style: "currency",
   currency: "PKR",
@@ -316,6 +319,40 @@ function renderSavingsRate() {
     formatMoney(totals.income) + " income).";
 }
 
+// Largest single expense entry in the current calendar month.
+// On a tie, the most recent entry is shown.
+function renderBiggestExpense() {
+  const currentMonth = monthKey(0);
+  let biggest = null;
+
+  entries.forEach(function (entry) {
+    if (entry.type !== "expense" || entry.date.slice(0, 7) !== currentMonth) {
+      return;
+    }
+    if (
+      biggest === null ||
+      entry.amount > biggest.amount ||
+      (entry.amount === biggest.amount && entry.date > biggest.date)
+    ) {
+      biggest = entry;
+    }
+  });
+
+  if (biggest === null) {
+    biggestExpenseEmpty.hidden = false;
+    biggestExpenseText.hidden = true;
+    biggestExpenseText.textContent = "";
+    return;
+  }
+
+  biggestExpenseEmpty.hidden = true;
+  biggestExpenseText.hidden = false;
+  biggestExpenseText.textContent =
+    biggest.title + " was your biggest single expense in " +
+    monthLabel(currentMonth) + " at " + formatMoney(biggest.amount) +
+    " on " + formatDate(biggest.date) + ".";
+}
+
 function formatMoney(amount) {
   return moneyFormat.format(amount);
 }
@@ -546,6 +583,7 @@ function renderEntries() {
   renderTopCategory();
   renderDailyAverage();
   renderSavingsRate();
+  renderBiggestExpense();
 
   entryList.innerHTML = "";
 
