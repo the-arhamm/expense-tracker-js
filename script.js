@@ -61,6 +61,9 @@ const savingsRateText = document.getElementById("savingsRateText");
 const biggestExpenseEmpty = document.getElementById("biggestExpenseEmpty");
 const biggestExpenseText = document.getElementById("biggestExpenseText");
 
+const weeklySpendingEmpty = document.getElementById("weeklySpendingEmpty");
+const weeklySpendingText = document.getElementById("weeklySpendingText");
+
 const moneyFormat = new Intl.NumberFormat("en-PK", {
   style: "currency",
   currency: "PKR",
@@ -353,6 +356,38 @@ function renderBiggestExpense() {
     " on " + formatDate(biggest.date) + ".";
 }
 
+// Expense total for the last 7 days, today included, with the
+// daily average over those 7 days.
+function renderWeeklySpending() {
+  const end = todayValue();
+  const startDate = new Date();
+  startDate.setDate(startDate.getDate() - 6);
+  const start =
+    startDate.getFullYear() + "-" +
+    String(startDate.getMonth() + 1).padStart(2, "0") + "-" +
+    String(startDate.getDate()).padStart(2, "0");
+
+  let spent = 0;
+  entries.forEach(function (entry) {
+    if (entry.type === "expense" && entry.date >= start && entry.date <= end) {
+      spent += entry.amount;
+    }
+  });
+
+  if (spent === 0) {
+    weeklySpendingEmpty.hidden = false;
+    weeklySpendingText.hidden = true;
+    weeklySpendingText.textContent = "";
+    return;
+  }
+
+  weeklySpendingEmpty.hidden = true;
+  weeklySpendingText.hidden = false;
+  weeklySpendingText.textContent =
+    "You spent " + formatMoney(spent) + " in the last 7 days, about " +
+    formatMoney(spent / 7) + " a day.";
+}
+
 function formatMoney(amount) {
   return moneyFormat.format(amount);
 }
@@ -584,6 +619,7 @@ function renderEntries() {
   renderDailyAverage();
   renderSavingsRate();
   renderBiggestExpense();
+  renderWeeklySpending();
 
   entryList.innerHTML = "";
 
